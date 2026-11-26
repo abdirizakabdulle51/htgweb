@@ -424,7 +424,7 @@ const pricingFaqs = [
   {
     question: "Do prices vary by region?",
     answer:
-      "The current catalog supports Mogadishu-region-hq3 and Hoa-Mogadishu-2. Region-specific pricing can be added to the catalog as commercial rates evolve."
+      "The current catalog supports Mogadishu-region-hq3, Hoa-Mogadishu-2, and hoa-Berbera with the same published rates. Region-specific pricing can be added as commercial rates evolve."
   },
   {
     question: "Are yearly plans available?",
@@ -1111,12 +1111,19 @@ function ContactPage() {
   return <main className="contact-page">
     <Navigation />
     <section className="contact-hero"><span className="contact-eyebrow">Contact HTG Clouds</span><h1>Let’s build what’s next.</h1><p>Tell us what you’re working on.<br />We’ll help you find the right cloud infrastructure for your business.</p></section>
+    <section className="contact-offices" aria-labelledby="contact-offices-title">
+      <div className="contact-offices-heading"><h2 id="contact-offices-title">Our offices</h2><p>Local teams supporting businesses across East Africa.</p></div>
+      <div className="contact-office-grid">
+        <article className="contact-office contact-office-hq"><MapPin size={24} /><div><span>Headquarters</span><h3>Nairobi</h3><address>Crowford Business Park, 4th Floor, Office 401<br />State House Road<br />Nairobi, Kenya</address><a href="https://www.google.com/maps/search/?api=1&query=Crowford+Business+Park+State+House+Road+Nairobi+Kenya" target="_blank" rel="noopener noreferrer">Get directions →</a></div></article>
+        <article className="contact-office"><MapPin size={24} /><div><span>Somalia office</span><h3>Mogadishu</h3><address>Airport Road, next to Ali Jimale Mosque<br />Wadajir District<br />Mogadishu, Somalia</address><a href="https://www.google.com/maps/search/?api=1&query=Airport+Road+Ali+Jimale+Mosque+Mogadishu+Somalia" target="_blank" rel="noopener noreferrer">Get directions →</a></div></article>
+        <article className="contact-office"><MapPin size={24} /><div><span>Somaliland office</span><h3>Hargeisa</h3><address>Burj Omaar Building, 6th Floor, Office 606<br />Road No. 1, 26 June District<br />Hargeisa, Somaliland</address><a href="https://www.google.com/maps/search/?api=1&query=Burj+Omaar+Building+Road+No+1+Hargeisa+Somaliland" target="_blank" rel="noopener noreferrer">Get directions →</a></div></article>
+      </div>
+    </section>
     <section className="contact-layout">
       <div className="contact-intro"><h2>A conversation starts here.</h2><p>From your first deployment to your next stage of growth, connect with the right team.</p>
         <div className="contact-channel"><span className="contact-icon"><Mail size={22} /></span><div><h3>Talk to sales</h3><p>Explore pricing, plan a migration, or discuss your infrastructure needs.</p><a href="#contact-enquiry" onClick={() => document.getElementById("contact-name")?.focus()}>Tell us about your project →</a></div></div>
         <div className="contact-channel"><span className="contact-icon"><Headphones size={22} /></span><div><h3>Need technical support?</h3><p>Already using HTG Clouds? Get help with your account or services.</p><a href="mailto:support@htgclouds.com">support@htgclouds.com</a></div></div>
-        <div className="contact-channel"><span className="contact-icon"><Globe2 size={22} /></span><div><h3>Connect with us</h3><p><a href="tel:+252770612727">+252 770 612 727</a></p><a href="https://www.facebook.com/HTGclouds" target="_blank" rel="noopener noreferrer">HTG Clouds on Facebook ↗</a></div></div>
-        <div className="contact-channel"><span className="contact-icon"><MapPin size={22} /></span><div><h3>Our address</h3><address className="contact-address">Airport Road, next to Ali Jimale Mosque<br />Wadajir District<br />Mogadishu, Somalia</address></div></div>
+        <div className="contact-channel"><span className="contact-icon"><Globe2 size={22} /></span><div><h3>Connect with us</h3><p className="contact-phones"><a href="tel:+252770612727">+252 770 612 727</a><a href="tel:+2522581189">+252 258 1189</a></p><a href="https://www.facebook.com/HTGclouds" target="_blank" rel="noopener noreferrer">HTG Clouds on Facebook ↗</a></div></div>
       </div>
       <form id="contact-enquiry" className="contact-form" onSubmit={submit}>
         <h2>Tell us about your project</h2><p>Share a few details to help us understand your needs.</p>

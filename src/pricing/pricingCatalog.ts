@@ -1,6 +1,6 @@
 export type BillingPeriod = "hourly" | "monthly" | "yearly";
 
-export type PricingRegion = "Mogadishu-region-hq3" | "Hoa-Mogadishu-2";
+export type PricingRegion = "Mogadishu-region-hq3" | "Hoa-Mogadishu-2" | "hoa-Berbera";
 
 export type PricingCategory = "compute" | "storage" | "network" | "security" | "logs";
 
@@ -54,7 +54,7 @@ export type PricingCatalog = {
   services: Record<string, PricingService>;
 };
 
-const availableRegions: PricingRegion[] = ["Mogadishu-region-hq3", "Hoa-Mogadishu-2"];
+const availableRegions: PricingRegion[] = ["Mogadishu-region-hq3", "Hoa-Mogadishu-2", "hoa-Berbera"];
 
 function periodPrices(monthly?: number, yearly?: number, hourly?: number): PeriodPrices {
   return {
