@@ -1337,9 +1337,9 @@ function AboutPage() {
       description: "Building Africa's AI-first cloud from Nairobi, Kenya."
     },
     {
-      value: "2",
+      value: "2+",
       label: "Operating Countries",
-      description: "Serving customers across Kenya and Somalia."
+      description: "Serving customers across East Africa."
     },
     {
       value: "2+",
