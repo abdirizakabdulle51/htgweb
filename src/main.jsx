@@ -54,6 +54,7 @@ import {
 } from "./lib/usernamePolicy.js";
 import { countries as authCountries } from "./data/countries";
 import { legalDocuments } from "./legalContent";
+import { BlogArticle, BlogIndex, findBlogPost } from "./Blog";
 import { pricingCatalog, pricingServices } from "./pricing/pricingCatalog";
 import {
   calculateEstimateTotals,
@@ -364,6 +365,7 @@ const footerColumns = [
 
 const footerLinkTargets = {
   Contact: "/contact",
+  Blog: "/blog",
   About: "/about",
   Documentation: "https://docs.htgclouds.com/mohelpcenter/operation/en-us/index.html",
   "Privacy Policy": "/legal/privacy-policy",
@@ -372,8 +374,6 @@ const footerLinkTargets = {
 };
 
 const externalFooterLinks = new Set(["Documentation"]);
-
-const disabledFooterLinks = new Set(["Blog"]);
 
 const pricingTabs = ["Compute", "Storage", "Networking", "Database"];
 
@@ -963,6 +963,10 @@ const pageMetadata = {
     description:
       "Manage telecom policy control, charging, usage monitoring, and differentiated service plans with PolicyPro."
   },
+  "/blog": {
+    title: "Blog | HTG Clouds",
+    description: "Cloud security, infrastructure, and recovery guides for teams in Somalia and East Africa."
+  },
   "/legal": {
     title: "Legal Documents | HTG Clouds",
     description:
@@ -1002,6 +1006,12 @@ function normalizeMetadataPath(route) {
 
 function getPageMetadata(route) {
   const metadataPath = normalizeMetadataPath(route);
+  if (metadataPath.startsWith("/blog/")) {
+    const post = findBlogPost(metadataPath.slice("/blog/".length));
+    return post
+      ? { title: `${post.title} | HTG Clouds Blog`, description: post.summary }
+      : { title: "Post not found | HTG Clouds Blog", description: pageMetadata["/blog"].description };
+  }
   return pageMetadata[metadataPath] || defaultPageMetadata;
 }
 
@@ -1029,6 +1039,16 @@ function App() {
 
   if (path === "/contact/") return <RouteRedirect to="/contact" />;
   if (path === "/contact") return <ContactPage />;
+  const blogPath = normalizeMetadataPath(path);
+  if (blogPath === "/blog" || blogPath.startsWith("/blog/")) {
+    return (
+      <>
+        <Navigation />
+        {blogPath === "/blog" ? <BlogIndex /> : <BlogArticle post={findBlogPost(blogPath.slice("/blog/".length))} />}
+        <Footer />
+      </>
+    );
+  }
   if (path === "/signup") return <SignUpPage />;
   if (path === "/signin") return <SignInPage />;
   if (path === "/verify-email") return <VerifyEmailPage />;
@@ -16001,12 +16021,7 @@ function Footer() {
         {footerColumns.map(([heading, ...items]) => (
           <div key={heading}>
             <h3>{heading}</h3>
-            {items.map((item) =>
-              disabledFooterLinks.has(item) ? (
-                <span className="footer-disabled-link" key={item}>
-                  {item}
-                </span>
-              ) : (
+            {items.map((item) => (
                 <a
                   key={item}
                   href={footerLinkTargets[item] || "#"}
@@ -16015,8 +16030,7 @@ function Footer() {
                 >
                   {item}
                 </a>
-              )
-            )}
+            ))}
           </div>
         ))}
       </div>
