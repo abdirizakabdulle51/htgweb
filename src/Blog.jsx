@@ -48,7 +48,7 @@ export function BlogIndex() {
     <main className="blog-layout">
       <header className="blog-intro">
         <h1>HTG Clouds Blog</h1>
-        <p>Cloud security, infrastructure, and recovery guides for teams in Somalia and East Africa.</p>
+        <p>Practical insights on cloud security, infrastructure, and disaster recovery for businesses and technology teams across East Africa.</p>
       </header>
       {posts.length === 0 ? <div className="blog-empty"><h2>No posts yet</h2></div> : (
         <>

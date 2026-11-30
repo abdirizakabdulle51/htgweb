@@ -965,7 +965,7 @@ const pageMetadata = {
   },
   "/blog": {
     title: "Blog | HTG Clouds",
-    description: "Cloud security, infrastructure, and recovery guides for teams in Somalia and East Africa."
+    description: "Practical insights on cloud security, infrastructure, and disaster recovery for businesses and technology teams across East Africa."
   },
   "/legal": {
     title: "Legal Documents | HTG Clouds",
