@@ -13262,7 +13262,7 @@ function PricingCalculatorPage() {
   const quantityField = getQuantityField(selectedService);
   const selectedOsStorage =
     calculatorOperatingSystems.find((item) => item.label === selectedOperatingSystem) || calculatorOperatingSystems[0];
-  const includedStorageLabel = `${selectedOsStorage.storageGb} GB SSD`;
+  const includedStorageLabel = `${selectedOsStorage.storageGb} GB SATA`;
   const previewLine = calculateItemSubtotal({
     serviceId: selectedService.id,
     skuId: selectedSku.id,
