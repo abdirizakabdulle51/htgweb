@@ -344,22 +344,16 @@ export const pricingCatalog: PricingCatalog = {
       id: "WAF",
       name: "Web Application Firewall",
       category: "security",
-      sourceSheet: "WAF-not ready",
-      pricingModel: "flat-tier",
+      sourceSheet: "WAF",
+      pricingModel: "instance-type",
       defaultQuantity: 1,
-      quantityLabel: "tiers",
+      quantityLabel: "instances",
       skus: [
-        pricedSku("WAF-not ready", 4, "Basic WAF", undefined, "tier", "tier", 15, undefined, undefined, {
-          includedTraffic: "5 TB",
-          features: "OWASP Top 10 protection, Core Rule Set (CRS)."
+        pricedSku("WAF", 4, "WI-100", undefined, "instance", "instance", 150, undefined, undefined, {
+          features: "100 Mbit/s • 2 vCPU • 4 GB RAM • 40 GB system disk • 200 GB data disk"
         }),
-        pricedSku("WAF-not ready", 5, "Advanced WAF", undefined, "tier", "tier", 45, undefined, undefined, {
-          includedTraffic: "20 TB",
-          features: "Custom Regex rules, IP Rate Limiting, Bot Mitigation."
-        }),
-        pricedSku("WAF-not ready", 6, "Enterprise WAF", undefined, "tier", "tier", 150, undefined, undefined, {
-          includedTraffic: "Unlimited*",
-          features: "Geo-fencing, API Security, Dedicated Support."
+        pricedSku("WAF", 5, "WI-500", undefined, "instance", "instance", 300, undefined, undefined, {
+          features: "500 Mbit/s • 8 vCPU • 16 GB RAM • 40 GB system disk • 200 GB data disk"
         })
       ]
     },

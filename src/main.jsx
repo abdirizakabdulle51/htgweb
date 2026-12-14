@@ -13646,7 +13646,6 @@ function SkuPreview({ sku, service, billingPeriod, region, includedStorageLabel 
           </div>
         )}
       </dl>
-      {service.id === "WAF" && <p>Preview pricing from the WAF sheet. Confirm production readiness before quoting.</p>}
       {sku.features && <p>{sku.features}</p>}
     </div>
   );
