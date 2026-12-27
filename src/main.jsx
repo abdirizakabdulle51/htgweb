@@ -1009,7 +1009,7 @@ function getPageMetadata(route) {
   if (metadataPath.startsWith("/blog/")) {
     const post = findBlogPost(metadataPath.slice("/blog/".length));
     return post
-      ? { title: `${post.title} | HTG Clouds Blog`, description: post.summary }
+      ? { title: `${post.title} | HTG Clouds Blog`, description: post.searchDescription ?? post.summary }
       : { title: "Post not found | HTG Clouds Blog", description: pageMetadata["/blog"].description };
   }
   return pageMetadata[metadataPath] || defaultPageMetadata;

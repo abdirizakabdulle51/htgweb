@@ -69,6 +69,33 @@
 .blog-back { display: inline-block; margin-bottom: 16px; text-decoration: underline; text-underline-offset: 3px; }
 .blog-cover { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 16px; margin-bottom: 28px; }
 .blog-body { line-height: 1.7; overflow-wrap: anywhere; }
+.blog-body h2 {
+  margin: 1.5em 0 .4em;
+  font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.blog-body p { margin: 0 0 .85em; }
+.blog-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: .85em 0 1em;
+  font-size: .96rem;
+  line-height: 1.5;
+}
+.blog-body :is(th, td) {
+  padding: .65em .8em;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.blog-body th { background: var(--soft-cyan); }
+.blog-body ol { padding-inline-start: 1.5em; }
+.blog-body li + li { margin-top: .5em; }
+@media (max-width: 520px) {
+  .blog-body table { font-size: .9rem; }
+  .blog-body :is(th, td) { padding: .6em .4em; }
+}
 .blog-body a { color: #096a70; text-decoration: underline; }
 .blog-card a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .blog-layout :focus-visible { outline: 2px solid #096a70; outline-offset: 3px; }

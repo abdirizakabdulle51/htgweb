@@ -1,10 +1,11 @@
 import { useState } from "react";
+import cloudServerSecurity from "./blog-posts/CloudServerSecurity";
 import "./blog.css";
 
 // Add only approved articles here. Each entry supplies a slug, title, summary,
 // category, ISO publishedAt, author, and a React component as Content.
 // An optional image supplies src and alt for the featured card and article.
-const publishedPosts = [];
+const publishedPosts = [cloudServerSecurity];
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" });
 const pageSize = 6;
 
