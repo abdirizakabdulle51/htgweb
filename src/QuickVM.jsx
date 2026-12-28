@@ -3,16 +3,21 @@ import {Cpu,MemoryStick,HardDrive,Server} from 'lucide-react';
 import {pricingCatalog} from './pricing/pricingCatalog';
 import {calculateEstimateTotals} from './pricing/pricingEngine';
 import './quick-vm.css';
+// These two legacy flavors are excluded from the quick quote catalog.
+const hiddenFlavors = new Set(["S6_4U_12G", "S6_8U_24G"]);
 const plans = pricingCatalog.services.ECS.skus
-  .filter(p => p.name.startsWith('S6_') && p.ramGb <= 256)
+  .filter(p => p.name.startsWith('S6_') && p.ramGb <= 256 && !hiddenFlavors.has(p.name))
   .sort((a,b) => a.prices.monthly - b.prices.monthly);
 const drive = pricingCatalog.services.EVS.skus.find(p => p.name.startsWith('SSD ('));
 const networkOptions = [
  {serviceId:'EIP-number', sku:pricingCatalog.services['EIP-number'].skus.find(sku=>sku.name==='Active'), label:'Public IP address (EIP)'},
  {serviceId:'ELB-number', sku:pricingCatalog.services['ELB-number'].skus.find(sku=>sku.name==='Shared'), label:'Shared load balancer (ELB)'}
 ];
-const cpus = [2,4,8,12,16,32,48,64];
-const memory = [2,4,8,12,16,24,32,64,128,160,256];
+const sortedUnique = values => [...new Set(values)].sort((a,b) => a-b);
+const cpus = sortedUnique(plans.map(plan => plan.vcpu));
+function memoryOptions(cpu){
+ return sortedUnique(plans.filter(plan => plan.vcpu === cpu).map(plan => plan.ramGb));
+}
 const cents = amount => Math.round((amount + Number.EPSILON)*100);
 const usd=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
 function Slider({label,Icon,options,value,unit,onChange}){
@@ -20,8 +25,10 @@ function Slider({label,Icon,options,value,unit,onChange}){
  return <div className="q-slider">
   <div className="q-line"><label htmlFor={'range-'+unit}><Icon size={18}/>{label}</label>
   <span className="q-value">{value} {unit==='vCPU' ? 'vCPU' : 'GB'}</span></div>
+  {options.length > 1 && <>
   <input id={'range-'+unit} type="range" min={0} max={options.length-1} value={index} aria-valuetext={value+' '+(unit==='vCPU'?unit:'GB')} style={{'--fill':index/(options.length-1)*100+'%'}} onChange={e=>onChange(options[+e.target.value])}/>
   <div className="q-range"><span>{options[0]} {unit==='vCPU'?unit:'GB'}</span><span>{options.at(-1)} {unit==='vCPU'?unit:'GB'}</span></div>
+  </>}
  </div>
 }
 export default function QuickVM(){
@@ -31,7 +38,13 @@ export default function QuickVM(){
  const selectedNetwork=networkOptions.filter(option=>Number(network[option.serviceId])>0);
  const disk=Number(capacity);
  const validCapacity=Number.isSafeInteger(disk) && disk>0;
- const plan=plans.find(p=>p.vcpu>=cpu && p.ramGb>=ram);
+ const memory=memoryOptions(cpu);
+ function changeCpu(nextCpu){
+   const available=memoryOptions(nextCpu);
+   setCpu(nextCpu);
+   setRam(available.find(size=>size>=ram) ?? available.at(-1));
+ }
+ const plan=plans.find(p=>p.vcpu===cpu && p.ramGb===ram);
  const estimate=calculateEstimateTotals([{serviceId:'ECS',skuId:plan.id,quantity:1},{serviceId:'EVS',skuId:drive.id,capacityGb:validCapacity ? disk : 0,diskCount},
    ...selectedNetwork.map(({serviceId,sku})=>({serviceId,skuId:sku.id,quantity:Number(network[serviceId])}))],'monthly');
  const [computeLine,storageLine,...networkLines]=estimate.lines;
@@ -42,7 +55,7 @@ export default function QuickVM(){
  return <section className="q-wrap" id="quick-estimate" aria-labelledby="quick-title">
  <header><h2 id="quick-title">Elastic Cloud Server pricing</h2><p>Size your cloud server and see the monthly cost of compute and SSD storage.</p></header>
  <div className="q-grid"><div className="q-controls">
- <Slider label="CPU" Icon={Cpu} options={cpus} value={cpu} unit="vCPU" onChange={setCpu}/>
+ <Slider label="CPU" Icon={Cpu} options={cpus} value={cpu} unit="vCPU" onChange={changeCpu}/>
  <Slider label="Memory" Icon={MemoryStick} options={memory} value={ram} unit="RAM" onChange={setRam}/>
  <div className="q-line q-capacity">
    <label htmlFor="ssd-capacity"><HardDrive size={18}/>Total SSD capacity (GB)</label>
@@ -71,7 +84,6 @@ export default function QuickVM(){
  <div><dt>Disk storage <small>{validCapacity ? disk.toLocaleString("en-US")+" GB SSD" : "SSD"}</small></dt><dd>{validCapacity ? usd(diskCents/100) : "—"}</dd></div>
  <div><dt>Disk management <small>{diskCount} {diskCount===1 ? "disk" : "disks"} × $1.00/month</small></dt><dd>{validCapacity ? usd(managementCents/100) : "—"}</dd></div>
  {networkLines.map((line,index)=><div key={line.serviceId}><dt>{selectedNetwork[index].label}<small>{line.quantity} × {usd(line.unitPrice)}</small></dt><dd>{usd(line.subtotal)}</dd></div>)}</dl>
- {(plan.vcpu!==cpu || plan.ramGb!==ram) && <p className="q-match-note">Requested {cpu} vCPU / {ram} GB. This plan provides {plan.vcpu} vCPU / {plan.ramGb} GB.</p>}
  <p className="q-exclusions">Excludes tax.</p>
  </aside></div></section>
 }
