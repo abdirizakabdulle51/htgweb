@@ -6,6 +6,8 @@
 
 .q-network{margin:20px 0 0;padding:8px 0 0;border:0;min-width:0}.q-network legend{font-weight:700}.q-network label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0}.q-network label small{display:block;color:#506371;margin-top:2px}
 
-.q-ram-stops{display:flex;justify-content:space-between;align-items:center}
-.q-ram-stops button{border:0;background:transparent;color:#506371;font:inherit;font-size:14px;min-height:32px;min-width:36px;padding:2px 4px;cursor:pointer}
-.q-ram-stops button[aria-pressed="true"]{color:#116d70;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.q-slider-stops{display:flex;justify-content:space-between;align-items:center}
+.q-slider-stops button{border:0;background:transparent;color:#506371;font:inherit;font-size:14px;min-height:32px;min-width:36px;padding:2px 4px;cursor:pointer}
+.q-slider-stops button[aria-pressed="true"]{color:#116d70;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+
+.q-slider-stops[aria-label="CPU options"] button{min-width:24px;padding-inline:2px;font-variant-numeric:tabular-nums}

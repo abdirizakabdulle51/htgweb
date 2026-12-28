@@ -27,15 +27,13 @@ function Slider({label,Icon,options,value,unit,onChange}){
   <span className="q-value">{value} {unit==='vCPU' ? 'vCPU' : 'GB'}</span></div>
   {options.length > 1 && <>
   <input id={'range-'+unit} type="range" min={0} max={options.length-1} value={index} aria-valuetext={value+' '+(unit==='vCPU'?unit:'GB')} style={{'--fill':index/(options.length-1)*100+'%'}} onChange={e=>onChange(options[+e.target.value])}/>
-  {unit === 'RAM' ? (
-    <div className="q-ram-stops" role="group" aria-label="Memory options">
+    <div className="q-slider-stops" role="group" aria-label={label+' options'}>
       {options.map(size => (
-        <button key={size} type="button" aria-pressed={size===value} onClick={()=>onChange(size)}>
-          {size} GB
+        <button key={size} type="button" aria-label={size+' '+(unit==='vCPU' ? 'vCPU' : 'GB')} aria-pressed={size===value} onClick={()=>onChange(size)}>
+          {size}{unit==='RAM' ? ' GB' : ''}
         </button>
       ))}
     </div>
-  ) : <div className="q-range"><span>{options[0]} vCPU</span><span>{options.at(-1)} vCPU</span></div>}
   </>}
  </div>
 }
