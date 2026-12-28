@@ -13629,7 +13629,7 @@ function SkuPreview({ sku, service, billingPeriod, region, includedStorageLabel 
             <dd>{sku.ramGb} GB</dd>
           </div>
         )}
-        {service.category === "compute" && (
+        {service.category === "compute" && serviceId !== "ECS" && (
           <div className="selected-config-storage" key={includedStorageLabel}>
             <span className="storage-free-ribbon">FREE</span>
             <dt>Included Storage</dt>
@@ -13646,6 +13646,7 @@ function SkuPreview({ sku, service, billingPeriod, region, includedStorageLabel 
           </div>
         )}
       </dl>
+      {serviceId === "ECS" && <p>Disk storage is billed separately.</p>}
       {sku.features && <p>{sku.features}</p>}
     </div>
   );
