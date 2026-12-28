@@ -11,3 +11,5 @@
 .q-slider-stops button[aria-pressed="true"]{color:#116d70;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 
 .q-slider-stops[aria-label="CPU options"] button{min-width:24px;padding-inline:2px;font-variant-numeric:tabular-nums}
+
+.q-server-count{margin-bottom:20px}

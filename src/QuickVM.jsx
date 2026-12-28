@@ -39,6 +39,9 @@ function Slider({label,Icon,options,value,unit,onChange}){
 }
 export default function QuickVM(){
  const [cpu,setCpu]=useState(2), [ram,setRam]=useState(4), [capacity,setCapacity]=useState('40');
+ const [servers,setServers]=useState("1");
+ const serverCount=Number(servers);
+ const validServers=Number.isSafeInteger(serverCount) && serverCount>0;
  const [diskCount,setDiskCount]=useState(1);
  const [network,setNetwork]=useState({});
  const selectedNetwork=networkOptions.filter(option=>Number(network[option.serviceId])>0);
@@ -51,7 +54,10 @@ export default function QuickVM(){
    setRam(available.find(size=>size>=ram) ?? available.at(-1));
  }
  const plan=plans.find(p=>p.vcpu===cpu && p.ramGb===ram);
- const estimate=calculateEstimateTotals([{serviceId:'ECS',skuId:plan.id,quantity:1},{serviceId:'EVS',skuId:drive.id,capacityGb:validCapacity ? disk : 0,diskCount},
+ const totalDisks=diskCount*serverCount;
+ const totalCapacity=disk*serverCount;
+ const validEstimate=validServers && validCapacity;
+ const estimate=calculateEstimateTotals([{serviceId:'ECS',skuId:plan.id,quantity:validServers ? serverCount : 0},{serviceId:'EVS',skuId:drive.id,capacityGb:validEstimate ? totalCapacity : 0,diskCount:totalDisks},
    ...selectedNetwork.map(({serviceId,sku})=>({serviceId,skuId:sku.id,quantity:Number(network[serviceId])}))],'monthly');
  const [computeLine,storageLine,...networkLines]=estimate.lines;
  const networkCents=networkLines.reduce((sum,line)=>sum+cents(line.subtotal),0);
@@ -61,17 +67,24 @@ export default function QuickVM(){
  return <section className="q-wrap" id="quick-estimate" aria-labelledby="quick-title">
  <header><h2 id="quick-title">Elastic Cloud Server pricing</h2><p>Size your cloud server and see the monthly cost of compute and SSD storage.</p></header>
  <div className="q-grid"><div className="q-controls">
+ <div className="q-line q-server-count">
+   <label htmlFor="server-count">Number of servers</label>
+   <input id="server-count" type="number" inputMode="numeric" min="1" step="1"
+     value={servers} onChange={event=>setServers(event.target.value)} aria-invalid={!validServers}
+     aria-describedby={validServers ? undefined : 'server-count-help'}/>
+ </div>
+ {!validServers && <p className="q-note" id="server-count-help">Enter a whole number of servers, starting at 1.</p>}
  <Slider label="CPU" Icon={Cpu} options={cpus} value={cpu} unit="vCPU" onChange={changeCpu}/>
  <Slider label="Memory" Icon={MemoryStick} options={memory} value={ram} unit="RAM" onChange={setRam}/>
  <div className="q-line q-capacity">
-   <label htmlFor="ssd-capacity"><HardDrive size={18}/>Total SSD capacity (GB)</label>
+   <label htmlFor="ssd-capacity"><HardDrive size={18}/>SSD capacity per server (GB)</label>
    <input id="ssd-capacity" type="number" inputMode="numeric" min="1" step="1"
      value={capacity} onChange={event=>setCapacity(event.target.value)}
      aria-invalid={!validCapacity} aria-describedby="capacity-help"/>
  </div>
- <div className="q-line"><label htmlFor="disk-count">Number of disks</label><input id="disk-count" type="number" min="1" step="1" value={diskCount} onChange={e=>setDiskCount(Math.max(1,Math.floor(Number(e.target.value)) || 1))}/></div>
+ <div className="q-line"><label htmlFor="disk-count">Disks per server</label><input id="disk-count" type="number" min="1" step="1" value={diskCount} onChange={e=>setDiskCount(Math.max(1,Math.floor(Number(e.target.value)) || 1))}/></div>
  <p id="capacity-help" className="q-note">{validCapacity ? "Include your system disk in the total SSD capacity." : "Enter a positive whole number of GB to see your estimate."}</p>
- <fieldset className="q-network"><legend>Optional networking</legend>
+ <fieldset className="q-network"><legend>Networking for all servers</legend>
  {networkOptions.map(({serviceId,sku,label})=><label key={serviceId}>
    <span>{label}<small>{usd(sku.prices.monthly)} each per month</small></span>
    <input aria-label={label+' quantity'} type="number" inputMode="numeric" min="0" step="1"
@@ -85,10 +98,10 @@ export default function QuickVM(){
  </label>)}
  </fieldset>
  </div><aside className="q-quote"><span className="q-top"><Server size={19}/> Monthly estimate</span>
- <div className="q-total"><strong>{validCapacity ? usd((computeCents+diskCents+managementCents+networkCents)/100) : "—"}</strong><small>USD / month</small></div>
- <dl><div><dt>Cloud server <small>{plan.vcpu} vCPU · {plan.ramGb} GB RAM</small></dt><dd>{usd(computeCents/100)}</dd></div>
- <div><dt>Disk storage <small>{validCapacity ? disk.toLocaleString("en-US")+" GB SSD" : "SSD"}</small></dt><dd>{validCapacity ? usd(diskCents/100) : "—"}</dd></div>
- <div><dt>Disk management <small>{diskCount} {diskCount===1 ? "disk" : "disks"} × $1.00/month</small></dt><dd>{validCapacity ? usd(managementCents/100) : "—"}</dd></div>
+ <div className="q-total"><strong>{validEstimate ? usd((computeCents+diskCents+managementCents+networkCents)/100) : "—"}</strong><small>USD / month</small></div>
+ <dl><div><dt>{serverCount>1 ? 'Cloud servers' : 'Cloud server'} <small>{serverCount>1 ? serverCount+' × ' : ''}{plan.vcpu} vCPU · {plan.ramGb} GB RAM</small></dt><dd>{validServers ? usd(computeCents/100) : "—"}</dd></div>
+ <div><dt>Disk storage <small>{validEstimate ? totalCapacity.toLocaleString("en-US")+" GB SSD" : "SSD"}</small></dt><dd>{validEstimate ? usd(diskCents/100) : "—"}</dd></div>
+ <div><dt>Disk management <small>{validServers ? totalDisks : "—"} {totalDisks===1 ? "disk" : "disks"} × $1.00/month</small></dt><dd>{validEstimate ? usd(managementCents/100) : "—"}</dd></div>
  {networkLines.map((line,index)=><div key={line.serviceId}><dt>{selectedNetwork[index].label}<small>{line.quantity} × {usd(line.unitPrice)}</small></dt><dd>{usd(line.subtotal)}</dd></div>)}</dl>
  <p className="q-exclusions">Excludes tax.</p>
  </aside></div></section>
