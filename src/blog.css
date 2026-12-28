@@ -112,3 +112,16 @@
   .blog-grid { grid-template-columns: 1fr; }
   .blog-tools { align-items: stretch; flex-direction: column; }
 }
+
+/* Keep prose at a reading width while giving article headings and tables more room. */
+.blog-article { max-width: 960px; }
+.blog-article .blog-intro,
+.blog-article .blog-body { max-width: 100%; }
+.blog-article .blog-intro h1 { max-width: 100%; text-wrap: balance; }
+.blog-article .blog-intro > p,
+.blog-body > :is(p, ol, ul) { max-width: 720px; }
+.blog-article .blog-body h2 { max-width: 100%; margin-bottom: .65em; }
+.blog-body table th:first-child { width: 25%; }
+@media (max-width: 520px) {
+  .blog-body table th:first-child { width: 33%; }
+}
