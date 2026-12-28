@@ -62,6 +62,7 @@ import {
   formatPrice,
   normalizeBillingPeriod
 } from "./pricing/pricingEngine";
+import QuickVM from "./QuickVM";
 import "./styles.css";
 
 const logoPath = "/Logo.svg";
@@ -1093,8 +1094,8 @@ function App() {
   if (path === "/solutions/telecom/chargeone") return <ChargeOneSolutionPage />;
   if (path === "/solutions/telecom/bizflow") return <BizFlowSolutionPage />;
   if (path === "/solutions/telecom/policypro") return <PolicyProSolutionPage />;
-  if (path === "/pricing/calculator") return <PricingCalculatorPage />;
-  if (path === "/pricing") return <PricingPage />;
+  if (path === "/pricing/calculator" || path === "/pricing/calculator/") return <PricingCalculatorPage />;
+  if (path === "/pricing" || path === "/pricing/") return <PricingPage />;
 
   return (
     <main>
@@ -12878,6 +12879,7 @@ function PricingPage() {
         </div>
       </section>
 
+      <QuickVM />
       <section className="pricing-shell">
         <aside className="pricing-tabs" aria-label="Pricing categories">
           {pricingTabs.map((tab) => (
@@ -13251,6 +13253,7 @@ function PricingCalculatorPage() {
   const [region, setRegion] = useState(pricingCatalog.regions[0]);
   const [billingPeriod, setBillingPeriod] = useState(pricingCatalog.defaultBillingPeriod);
   const [selectedOperatingSystem, setSelectedOperatingSystem] = useState(calculatorOperatingSystems[0].label);
+  const [diskCount, setDiskCount] = useState(1);
   const [amount, setAmount] = useState(pricingCatalog.services.ECS.defaultQuantity);
   const [estimateItems, setEstimateItems] = useState([]);
 
@@ -13267,6 +13270,7 @@ function PricingCalculatorPage() {
     serviceId: selectedService.id,
     skuId: selectedSku.id,
     quantity: quantityField === "quantity" ? amount : undefined,
+    diskCount,
     capacityGb: quantityField === "capacityGb" ? amount : undefined,
     billingPeriod
   });
@@ -13289,6 +13293,7 @@ function PricingCalculatorPage() {
     setSelectedSkuId(firstSku.id);
     setSkuSearch("");
     setAmount(service.defaultQuantity);
+    setDiskCount(1);
   }
 
   function selectFamily(family) {
@@ -13307,6 +13312,7 @@ function PricingCalculatorPage() {
         region,
         billingPeriod,
         quantity: quantityField === "quantity" ? amount : undefined,
+        diskCount,
         capacityGb: quantityField === "capacityGb" ? amount : undefined
       }
     ]);
@@ -13498,6 +13504,13 @@ function PricingCalculatorPage() {
             />
           </label>
 
+          {selectedService.id === "EVS" && (
+            <label>Number of disks
+              <input type="number" min="1" step="1" value={diskCount}
+                onChange={event => setDiskCount(Math.max(1, Math.floor(Number(event.target.value)) || 1))} />
+              <small>Total capacity is shared across these disks. Management costs $1 per disk per month.</small>
+            </label>
+          )}
           <div className="calculator-preview-total">
             <span>Preview subtotal</span>
             <strong>{previewLine.contactSales ? "Contact Sales" : formatPrice(previewLine.subtotal)}</strong>
@@ -13690,6 +13703,7 @@ function EstimateItem({ item, onRemove, onAmountChange }) {
         />
       </label>
       <div className="estimate-unit-price">
+        {item.serviceId === "EVS" && <small>Includes {formatPrice(line.managementFee)} disk management for {item.diskCount ?? 1} disk(s)</small>}
         <span>Subtotal</span>
         <strong>{line.contactSales ? "Contact Sales" : formatPrice(line.subtotal)}</strong>
       </div>

@@ -1,0 +1,77 @@
+import React,{useState} from 'react';
+import {Cpu,MemoryStick,HardDrive,Server} from 'lucide-react';
+import {pricingCatalog} from './pricing/pricingCatalog';
+import {calculateEstimateTotals} from './pricing/pricingEngine';
+import './quick-vm.css';
+const plans = pricingCatalog.services.ECS.skus
+  .filter(p => p.name.startsWith('S6_') && p.ramGb <= 256)
+  .sort((a,b) => a.prices.monthly - b.prices.monthly);
+const drive = pricingCatalog.services.EVS.skus.find(p => p.name.startsWith('SSD ('));
+const networkOptions = [
+ {serviceId:'EIP-number', sku:pricingCatalog.services['EIP-number'].skus.find(sku=>sku.name==='Active'), label:'Public IP address (EIP)'},
+ {serviceId:'ELB-number', sku:pricingCatalog.services['ELB-number'].skus.find(sku=>sku.name==='Shared'), label:'Shared load balancer (ELB)'}
+];
+const cpus = [2,4,8,12,16,32,48,64];
+const memory = [2,4,8,12,16,24,32,64,128,160,256];
+const cents = amount => Math.round((amount + Number.EPSILON)*100);
+const usd=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+function Slider({label,Icon,options,value,unit,onChange}){
+ const index=options.indexOf(value);
+ return <div className="q-slider">
+  <div className="q-line"><label htmlFor={'range-'+unit}><Icon size={18}/>{label}</label>
+  <span className="q-value">{value} {unit==='vCPU' ? 'vCPU' : 'GB'}</span></div>
+  <input id={'range-'+unit} type="range" min={0} max={options.length-1} value={index} aria-valuetext={value+' '+(unit==='vCPU'?unit:'GB')} style={{'--fill':index/(options.length-1)*100+'%'}} onChange={e=>onChange(options[+e.target.value])}/>
+  <div className="q-range"><span>{options[0]} {unit==='vCPU'?unit:'GB'}</span><span>{options.at(-1)} {unit==='vCPU'?unit:'GB'}</span></div>
+ </div>
+}
+export default function QuickVM(){
+ const [cpu,setCpu]=useState(2), [ram,setRam]=useState(4), [capacity,setCapacity]=useState('40');
+ const [diskCount,setDiskCount]=useState(1);
+ const [network,setNetwork]=useState({});
+ const selectedNetwork=networkOptions.filter(option=>Number(network[option.serviceId])>0);
+ const disk=Number(capacity);
+ const validCapacity=Number.isSafeInteger(disk) && disk>0;
+ const plan=plans.find(p=>p.vcpu>=cpu && p.ramGb>=ram);
+ const estimate=calculateEstimateTotals([{serviceId:'ECS',skuId:plan.id,quantity:1},{serviceId:'EVS',skuId:drive.id,capacityGb:validCapacity ? disk : 0,diskCount},
+   ...selectedNetwork.map(({serviceId,sku})=>({serviceId,skuId:sku.id,quantity:Number(network[serviceId])}))],'monthly');
+ const [computeLine,storageLine,...networkLines]=estimate.lines;
+ const networkCents=networkLines.reduce((sum,line)=>sum+cents(line.subtotal),0);
+ const computeCents=cents(computeLine.subtotal);
+ const managementCents=cents(storageLine.managementFee);
+ const diskCents=cents(storageLine.subtotal-storageLine.managementFee);
+ return <section className="q-wrap" id="quick-estimate" aria-labelledby="quick-title">
+ <header><h2 id="quick-title">Elastic Cloud Server pricing</h2><p>Size your cloud server and see the monthly cost of compute and SSD storage.</p></header>
+ <div className="q-grid"><div className="q-controls">
+ <Slider label="CPU" Icon={Cpu} options={cpus} value={cpu} unit="vCPU" onChange={setCpu}/>
+ <Slider label="Memory" Icon={MemoryStick} options={memory} value={ram} unit="RAM" onChange={setRam}/>
+ <div className="q-line q-capacity">
+   <label htmlFor="ssd-capacity"><HardDrive size={18}/>Total SSD capacity (GB)</label>
+   <input id="ssd-capacity" type="number" inputMode="numeric" min="1" step="1"
+     value={capacity} onChange={event=>setCapacity(event.target.value)}
+     aria-invalid={!validCapacity} aria-describedby="capacity-help"/>
+ </div>
+ <div className="q-line"><label htmlFor="disk-count">Number of disks</label><input id="disk-count" type="number" min="1" step="1" value={diskCount} onChange={e=>setDiskCount(Math.max(1,Math.floor(Number(e.target.value)) || 1))}/></div>
+ <p id="capacity-help" className="q-note">{validCapacity ? "Include your system disk in the total SSD capacity." : "Enter a positive whole number of GB to see your estimate."}</p>
+ <fieldset className="q-network"><legend>Optional networking</legend>
+ {networkOptions.map(({serviceId,sku,label})=><label key={serviceId}>
+   <span>{label}<small>{usd(sku.prices.monthly)} each per month</small></span>
+   <input aria-label={label+' quantity'} type="number" inputMode="numeric" min="0" step="1"
+     value={network[serviceId] ?? 0}
+     onChange={event=>{
+       const value=event.target.value;
+       if(value==='' || (Number.isSafeInteger(Number(value)) && Number(value)>=0))
+         setNetwork(current=>({...current,[serviceId]:value}));
+     }}
+     onBlur={()=>{if(!network[serviceId]) setNetwork(current=>({...current,[serviceId]:0}));}}/>
+ </label>)}
+ </fieldset>
+ </div><aside className="q-quote"><span className="q-top"><Server size={19}/> Monthly estimate</span>
+ <div className="q-total"><strong>{validCapacity ? usd((computeCents+diskCents+managementCents+networkCents)/100) : "—"}</strong><small>USD / month</small></div>
+ <dl><div><dt>Cloud server <small>{plan.vcpu} vCPU · {plan.ramGb} GB RAM</small></dt><dd>{usd(computeCents/100)}</dd></div>
+ <div><dt>Disk storage <small>{validCapacity ? disk.toLocaleString("en-US")+" GB SSD" : "SSD"}</small></dt><dd>{validCapacity ? usd(diskCents/100) : "—"}</dd></div>
+ <div><dt>Disk management <small>{diskCount} {diskCount===1 ? "disk" : "disks"} × $1.00/month</small></dt><dd>{validCapacity ? usd(managementCents/100) : "—"}</dd></div>
+ {networkLines.map((line,index)=><div key={line.serviceId}><dt>{selectedNetwork[index].label}<small>{line.quantity} × {usd(line.unitPrice)}</small></dt><dd>{usd(line.subtotal)}</dd></div>)}</dl>
+ {(plan.vcpu!==cpu || plan.ramGb!==ram) && <p className="q-match-note">Requested {cpu} vCPU / {ram} GB. This plan provides {plan.vcpu} vCPU / {plan.ramGb} GB.</p>}
+ <p className="q-exclusions">Excludes tax.</p>
+ </aside></div></section>
+}

@@ -5144,9 +5144,10 @@ blockquote {
 }
 
 .pricing-hero h1 {
-  max-width: 970px;
+  max-width: 100%;
+  text-wrap: balance;
   margin: 0;
-  font-size: clamp(38px, 4.6vw, 64px);
+  font-size: clamp(30px, 4.2vw, 64px);
   line-height: 1.02;
   letter-spacing: 0;
   font-weight: 400;
@@ -11658,9 +11659,6 @@ blockquote {
     font-size: 42px;
   }
 
-  .pricing-hero h1 {
-    font-size: 38px;
-  }
 
   .hero-content p {
     font-size: 14px;

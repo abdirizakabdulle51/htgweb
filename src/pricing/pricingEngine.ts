@@ -8,6 +8,7 @@ export type EstimateItemInput = {
   skuId: string;
   quantity?: number;
   capacityGb?: number;
+  diskCount?: number;
   billingPeriod?: BillingPeriod | string | null;
 };
 
@@ -20,6 +21,7 @@ export type EstimateLine = {
   quantity: number;
   unitLabel: string;
   unitPrice: number | null;
+  managementFee: number;
   subtotal: number;
   contactSales: boolean;
 };
@@ -69,7 +71,12 @@ export function calculateItemSubtotal(item: EstimateItemInput): EstimateLine {
 
   const quantity = resolveQuantity(item, sku, service.defaultQuantity);
   const unitPrice = sku.contactSales ? null : resolveUnitPrice(sku, billingPeriod);
-  const subtotal = unitPrice === null ? 0 : roundCurrency(unitPrice * quantity);
+  // EVS capacity is the total across the disks. Only the management fee scales with disk count.
+  const diskCount = service.id === "EVS" && quantity > 0 ? Math.max(1, Math.floor(item.diskCount ?? 1)) : 0;
+  const monthlyFee = diskCount * 1.00;
+  const managementFee = billingPeriod === "yearly" ? monthlyFee * MONTHS_PER_YEAR
+    : billingPeriod === "hourly" ? monthlyFee / HOURS_PER_MONTH : monthlyFee;
+  const subtotal = unitPrice === null ? 0 : roundCurrency(unitPrice * quantity + managementFee);
 
   return {
     serviceId: service.id,
@@ -80,6 +87,7 @@ export function calculateItemSubtotal(item: EstimateItemInput): EstimateLine {
     quantity,
     unitLabel: sku.unitLabel,
     unitPrice,
+    managementFee,
     subtotal,
     contactSales: Boolean(sku.contactSales || unitPrice === null)
   };
