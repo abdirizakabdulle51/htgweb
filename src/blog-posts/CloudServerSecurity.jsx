@@ -1,3 +1,5 @@
+import { cloudServerSecurityMetadata } from "./cloudServerSecurityMetadata.mjs";
+
 function Content() {
   return (
     <>
@@ -116,9 +118,7 @@ function Content() {
 }
 
 export default {
-  slug: "how-htg-clouds-protects-your-cloud-servers-and-data",
-  title: "How HTG Clouds Protects Your Cloud Servers and Data",
-  summary: "See how HTG Clouds protects your servers and data, and what your team can check to keep your application secure.",
+  ...cloudServerSecurityMetadata,
   searchDescription: "Learn how HTG Clouds keeps your database private, your app online and your data recoverable, plus a 15-minute check for your own application.",
   category: "Security Basics",
   publishedAt: "2026-12-28",
